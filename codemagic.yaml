@@ -1,0 +1,29 @@
+workflows:
+  ios-unity:
+    name: iOS Unity Build
+    environment:
+      vars:
+        UNITY_VERSION: 2021.3.0f1
+        XCODE_PROJECT: ios/Unity-iPhone.xcodeproj
+        XCODE_SCHEME: Unity-iPhone
+    scripts:
+      - name: Install Unity
+        script: |
+          echo "Using Unity $UNITY_VERSION"
+      - name: Build iOS with Unity
+        script: |
+          echo "Unity build step assumed done locally"
+      - name: Build IPA
+        script: |
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -archivePath build/UnityApp.xcarchive archive
+
+          xcodebuild -exportArchive \
+            -archivePath build/UnityApp.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist ExportOptions.plist
+    artifacts:
+      - build/ipa/*.ipa
